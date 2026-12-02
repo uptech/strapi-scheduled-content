@@ -6,6 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Scheduled publishes are validated like the admin's Publish button: required
+  fields, including required media, relations, components and dynamic zones
+  that `documents().publish()` doesn't check on its own. Saving a publish time
+  for an invalid draft is rejected with the fields to fix, and a due publish
+  whose draft has become invalid fails with those fields instead of publishing.
+- Saving an entry that has a scheduled publish is rejected if the save would
+  leave it unpublishable, naming the fields to fix (or clear the schedule
+  first). Previously the schedule stayed and only failed when it ran.
+
+### Fixed
+
+- Strapi no longer fails to start on a fresh database. The publisher import
+  read its "already imported" flag before Strapi had created its tables; it
+  now checks for strapi-plugin-publisher's table first.
+
 ## [0.1.0] - 2026-11-09
 
 Initial release, extracted from the KQED custom content CMS.

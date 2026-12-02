@@ -20,6 +20,14 @@ including a one-time import of its pending schedules.
 - **Permissions**: scheduling requires the Content Manager *publish* permission
   on the content type. Past dates and an unpublish before the publish are
   rejected.
+- **Validation**: a publish can only be scheduled for a draft that would pass
+  the admin's Publish button, including required media and relations, which
+  `documents().publish()` doesn't check on its own. While a publish is
+  scheduled, a save that would leave the entry unpublishable is rejected with
+  the fields to fix; clear the schedule first to save an incomplete draft. The
+  draft is checked once more when the publish runs; if it has become invalid
+  anyway (for example through a direct database change), the action fails
+  with the fields to fix and nothing is published.
 - **i18n aware**: localized content types are scheduled per locale.
 
 ### Why not `strapi.cron`?
@@ -83,6 +91,8 @@ once per database and is skipped while the publisher is still installed.
 | --- | --- |
 | Content type `plugin::scheduled-content.scheduled-action` (table `scheduled_actions`, hidden) | `server/src/content-types` |
 | Poller, claim + execute | `server/src/services/runner.ts` |
+| Publish validation | `server/src/services/validation.ts` |
+| Blocking saves that break a scheduled publish | `server/src/block-invalid-scheduled-edits.ts` |
 | Admin API `GET`/`PUT /scheduled-content/actions` | `server/src/controllers`, `server/src/routes` |
 | Publisher import (`beforeSync` hook + bootstrap) | `server/src/services/publisher-import.ts` |
 | Schedule side panel | `admin/src/components/SchedulePanel.tsx` |
@@ -93,7 +103,8 @@ Logs are prefixed `[scheduled-content]`: `polling every 60s` on boot,
 ## Limits
 
 - Actions run up to one interval late.
-- A scheduled publish publishes the draft as it is at that moment.
+- A scheduled publish publishes the draft as it is at that moment, if it
+  passes validation.
 - Times are entered in the editor's browser timezone and stored in UTC.
 
 ## Development

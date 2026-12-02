@@ -1,5 +1,5 @@
 import type { Core, UID } from '@strapi/strapi';
-import { ACTION_UID, LOG_PREFIX } from '../pluginId';
+import { ACTION_UID, LOG_PREFIX, PLUGIN_ID } from '../pluginId';
 import { isLocalized } from '../utils';
 
 // A row stuck in "processing" longer than this is assumed to belong to an
@@ -35,6 +35,15 @@ const execute = async (strapi: Core.Strapi, action: ScheduledAction) => {
   }
 
   if (action.action === 'publish') {
+    // Checked again here: the draft may have been edited since it was scheduled.
+    const problems = await strapi.plugin(PLUGIN_ID).service('validation').findPublishProblems({
+      contentType: action.contentType,
+      targetDocumentId: action.targetDocumentId,
+      targetLocale: params.locale ?? null,
+    });
+    if (problems?.length) {
+      throw new Error(`Not published, these fields need fixing: ${problems.join(', ')}`);
+    }
     await documents.publish(params);
   } else {
     await documents.unpublish(params);

@@ -67,6 +67,18 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
         return ctx.badRequest('Unpublish time must be after publish time');
       }
 
+      // Rejected now rather than failing at publish time, while the editor is
+      // still on the entry and can fix it.
+      if (dates.publish) {
+        const problems = await strapi.plugin(PLUGIN_ID).service('validation').findPublishProblems(target);
+        if (problems === null) {
+          return ctx.notFound('No draft found to publish');
+        }
+        if (problems.length > 0) {
+          return ctx.badRequest(`Can't schedule a publish until these fields are fixed: ${problems.join(', ')}`);
+        }
+      }
+
       ctx.body = { data: await schedule().set(target, dates) };
     },
   };
