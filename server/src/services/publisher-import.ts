@@ -22,12 +22,14 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       // While the publisher is still installed its table is not dropped, and
       // importing would leave both plugins executing the same schedules.
       if (strapi.plugin('publisher')) return;
-      // Only ever import once per database, even if an `actions` table lingers.
-      if (await store.get({ key: DONE_KEY })) return;
 
+      // Keep these table checks before the store read below: on a fresh
+      // database the store's table doesn't exist yet at this point.
       const knex = strapi.db.connection;
       if (!(await knex.schema.hasTable(LEGACY_TABLE))) return;
       if (!(await knex.schema.hasColumn(LEGACY_TABLE, 'entity_slug'))) return;
+      // Only ever import once per database, even if an `actions` table lingers.
+      if (await store.get({ key: DONE_KEY })) return;
       if (await knex.schema.hasTable(STAGING)) return;
 
       const hasLocale = await knex.schema.hasColumn(LEGACY_TABLE, 'locale');

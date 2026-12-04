@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Strapi starts on a fresh database. The publisher import now checks for
+  strapi-plugin-publisher's table before reading its "already imported" flag
+  from the store, whose table doesn't exist yet on a fresh database.
+
 ## [0.1.0] - 2026-11-09
 
 Initial release, extracted from the KQED custom content CMS.
