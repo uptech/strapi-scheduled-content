@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04
+
 ### Fixed
 
 - Strapi starts on a fresh database. The publisher import now checks for

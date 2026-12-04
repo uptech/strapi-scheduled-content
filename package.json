@@ -1,6 +1,6 @@
 {
   "name": "@uptechworks/strapi-scheduled-content",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Schedule publish and unpublish times for Strapi 5 content. Works locally and on Strapi Cloud, safe with multiple instances.",
   "keywords": [
     "strapi",
